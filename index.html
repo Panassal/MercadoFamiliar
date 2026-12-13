@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MercadoFamiliar — Conectando o Campo à Cidade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-content">
+      <div class="brand">
+        <span class="brand-badge">Agricultura Familiar &amp; Artesanato</span>
+        <h1>MercadoFamiliar</h1>
+        <p>Do produtor rural direto para a sua mesa com frete regional inteligente.</p>
+      </div>
+      <div id="api-status" class="status-pill offline" title="Status da integração com Spring Boot">
+        <span class="status-dot"></span>
+        <span id="api-status-text">Modo Demonstração Offline</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- Coluna Esquerda: Vitrine de Produtos Coloniais -->
+    <section class="card">
+      <div class="section-header">
+        <h2>Vitrine Regional</h2>
+        <span class="subtitle">Selecione os itens da sua cesta</span>
+      </div>
+      <div id="product-list" class="product-grid"></div>
+    </section>
+
+    <!-- Coluna Direita: Carrinho, Cotação de Frete e Checkout Pix -->
+    <aside class="checkout-column">
+      <section class="card">
+        <div class="section-header">
+          <h2>Carrinho Regional</h2>
+          <span id="cart-count" class="badge-count">0 itens</span>
+        </div>
+
+        <div id="cart-items" class="cart-list">
+          <p class="empty-msg">Seu carrinho está vazio. Adicione produtos da vitrine.</p>
+        </div>
+
+        <div class="summary-line">
+          <span>Subtotal dos Produtos</span>
+          <strong id="subtotal-value">R$ 0,00</strong>
+        </div>
+        <div class="summary-line muted">
+          <span>Peso / Volume Total</span>
+          <span id="total-weight">0,00 kg</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <h2>Cotação Dinâmica de Frete</h2>
+          <span class="subtitle">API REST + BrasilAPI</span>
+        </div>
+
+        <div class="cep-group">
+          <label for="cep-input">CEP de Entrega</label>
+          <div class="cep-row">
+            <input
+              type="text"
+              id="cep-input"
+              maxlength="9"
+              placeholder="Ex: 90010-150"
+              aria-label="CEP de Entrega"
+            />
+            <button type="button" id="btn-cotar" class="btn-primary">Calcular Frete</button>
+          </div>
+          <small id="cep-feedback" class="helper-text">Informe um CEP do RS para cotar modalidades.</small>
+        </div>
+
+        <div id="shipping-options" class="shipping-list"></div>
+
+        <div class="total-box">
+          <span>Total do Pedido</span>
+          <strong id="grand-total">R$ 0,00</strong>
+        </div>
+
+        <button type="button" id="btn-checkout" class="btn-success" disabled>
+          Finalizar Pedido com Pix
+        </button>
+
+        <!-- Gaveta Expansível de Inspeção Técnica -->
+        <details class="tech-drawer">
+          <summary>Inspeção Técnica (Payload JSON da API)</summary>
+          <pre id="json-viewer">{ "status": "Aguardando cotação de frete..." }</pre>
+        </details>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Modal Checkout Pix Interativo -->
+  <div id="pix-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Pagamento via Pix</h3>
+        <button type="button" id="btn-close-modal" class="btn-close">&times;</button>
+      </div>
+
+      <div id="pix-step-payment">
+        <p class="modal-desc">Escaneie o QR Code ou utilize a chave <strong>Pix Copia e Cola</strong> abaixo:</p>
+        <div class="qr-box">
+          <svg viewBox="0 0 120 120" class="qr-svg" aria-label="QR Code Pix">
+            <rect width="120" height="120" fill="#ffffff" />
+            <rect x="10" y="10" width="30" height="30" fill="#1b4332" />
+            <rect x="15" y="15" width="20" height="20" fill="#ffffff" />
+            <rect x="19" y="19" width="12" height="12" fill="#1b4332" />
+            <rect x="80" y="10" width="30" height="30" fill="#1b4332" />
+            <rect x="85" y="15" width="20" height="20" fill="#ffffff" />
+            <rect x="89" y="19" width="12" height="12" fill="#1b4332" />
+            <rect x="10" y="80" width="30" height="30" fill="#1b4332" />
+            <rect x="15" y="85" width="20" height="20" fill="#ffffff" />
+            <rect x="19" y="89" width="12" height="12" fill="#1b4332" />
+            <rect x="50" y="14" width="8" height="8" fill="#1b4332" />
+            <rect x="62" y="22" width="10" height="10" fill="#1b4332" />
+            <rect x="48" y="48" width="24" height="24" fill="#2d6a4f" />
+            <rect x="16" y="52" width="14" height="10" fill="#1b4332" />
+            <rect x="84" y="54" width="18" height="12" fill="#1b4332" />
+            <rect x="52" y="86" width="12" height="18" fill="#1b4332" />
+            <rect x="74" y="84" width="28" height="10" fill="#1b4332" />
+          </svg>
+        </div>
+
+        <div class="pix-amount">
+          Total a pagar: <strong id="pix-total-display">R$ 0,00</strong>
+        </div>
+
+        <div class="copy-box">
+          <input type="text" id="pix-code-input" readonly />
+          <button type="button" id="btn-copy-pix" class="btn-primary">Copiar</button>
+        </div>
+        <small id="copy-feedback" class="helper-text"></small>
+
+        <button type="button" id="btn-confirm-pix" class="btn-success full-mt">
+          Simular Confirmação do Pagamento
+        </button>
+      </div>
+
+      <div id="pix-step-receipt" class="hidden receipt-box">
+        <div class="check-icon">&#10003;</div>
+        <h4>Pedido Confirmado!</h4>
+        <p>O produtor rural já recebeu sua solicitação.</p>
+        <div id="receipt-details" class="receipt-summary"></div>
+        <button type="button" id="btn-new-order" class="btn-primary full-mt">Fazer Novo Pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
