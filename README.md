@@ -18,8 +18,9 @@ Espaço digital voltado ao comércio de produtos originários da agricultura fam
 
 ## Como Executar Localmente
 1. Clone este repositório:
-   ```bash
+```bash
 git clone https://github.com/Panassal/MercadoFamiliar.git
-   ```
+```
 2. Abra o arquivo `index.html` diretamente no navegador (ou utilize a extensão *Live Server* no VS Code).
 3. *(Opcional)* Para testar com dados reais do banco, inicie a API Spring Boot na porta `8080` — o indicador superior mudará automaticamente para **Backend Spring Boot Online (8080)**.
+
